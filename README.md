@@ -11,6 +11,7 @@ TrashClear All is a Thunderbird add-on that empties the Trash folder of *all* co
 - One toolbar button shows a confirmation with every account and its trash message count
 - On confirmation, all trash folders are emptied permanently
 - Per-account result list, including failures instead of silently skipping accounts
+- The last run stays visible after reopening the popup (until Thunderbird restarts)
 - Works with IMAP, POP3 and local folders — anything that has a trash folder
 - German and English UI (English is the default)
 

@@ -96,6 +96,16 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.last-run {
+  margin-top: 14px;
+}
+
+.label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .list li.error .count {
   color: var(--danger);
 }

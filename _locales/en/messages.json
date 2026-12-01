@@ -38,6 +38,14 @@
   "doneHeading": {
     "message": "Done"
   },
+  "lastRun": {
+    "message": "Last run: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
   "nothingToEmpty": {
     "message": "All trash folders are already empty."
   },

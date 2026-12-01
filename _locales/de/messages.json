@@ -38,6 +38,14 @@
   "doneHeading": {
     "message": "Fertig"
   },
+  "lastRun": {
+    "message": "Letzter Lauf: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
   "nothingToEmpty": {
     "message": "Alle Papierkörbe sind bereits leer."
   },

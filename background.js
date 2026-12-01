@@ -13,6 +13,9 @@ const DELETE_BATCH_SIZE = 100;
 // Only one operation at a time: scanning while deleting would report stale counts.
 let busy = false;
 
+// Result of the most recent cleanup, so the popup can show it after being reopened.
+let lastRun = null;
+
 async function withLock(task) {
   if (busy) {
     const error = new Error("Another operation is already running.");
@@ -117,7 +120,7 @@ async function scan() {
     accounts.push(entry);
   }
 
-  return { accounts };
+  return { accounts, lastRun };
 }
 
 async function emptyAll() {
@@ -136,7 +139,11 @@ async function emptyAll() {
     results.push(result);
   }
 
-  return { results };
+  if (results.length > 0) {
+    lastRun = { finishedAt: Date.now(), results };
+  }
+
+  return { results, lastRun };
 }
 
 function describeError(error) {

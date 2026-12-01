@@ -4,6 +4,9 @@ const statusNode = document.getElementById("status");
 const errorNode = document.getElementById("error");
 const accountsNode = document.getElementById("accounts");
 const resultsNode = document.getElementById("results");
+const lastRunNode = document.getElementById("lastRun");
+const lastRunLabel = document.getElementById("lastRunLabel");
+const lastResultsNode = document.getElementById("lastResults");
 const noticeNode = document.getElementById("notice");
 const actionsNode = document.getElementById("actions");
 const confirmButton = document.getElementById("confirm");
@@ -87,12 +90,12 @@ function renderAccounts(accounts) {
   accountsNode.hidden = accounts.length === 0;
 }
 
-function renderResults(results) {
-  resultsNode.replaceChildren();
+function renderResults(results, container = resultsNode) {
+  container.replaceChildren();
 
   for (const result of results) {
     const failed = Boolean(result.error);
-    resultsNode.append(
+    container.append(
       makeRow(
         result.accountName,
         failed
@@ -103,7 +106,24 @@ function renderResults(results) {
     );
   }
 
-  resultsNode.hidden = results.length === 0;
+  container.hidden = results.length === 0;
+}
+
+function formatTime(timestamp) {
+  return new Intl.DateTimeFormat(messenger.i18n.getUILanguage(), {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(timestamp));
+}
+
+function renderLastRun(run) {
+  if (!run) {
+    return;
+  }
+
+  lastRunLabel.textContent = message("lastRun", [formatTime(run.finishedAt)]);
+  renderResults(run.results, lastResultsNode);
+  lastRunNode.hidden = false;
 }
 
 function setBusy(busy) {
@@ -115,13 +135,15 @@ async function start() {
   localize();
 
   try {
-    const { accounts } = await send("scan");
+    const { accounts, lastRun } = await send("scan");
     renderAccounts(accounts);
 
     const total = accounts.reduce((sum, account) => sum + (account.count || 0), 0);
 
     if (total === 0) {
       setStatus(message("nothingToEmpty"));
+      accountsNode.hidden = true;
+      renderLastRun(lastRun);
       return;
     }
 
