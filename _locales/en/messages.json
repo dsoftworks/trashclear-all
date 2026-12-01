@@ -1,0 +1,55 @@
+{
+  "extensionDescription": {
+    "message": "Empty the trash folder of every mail account in one step."
+  },
+  "actionTitle": {
+    "message": "Empty the trash of all accounts"
+  },
+  "popupTitle": {
+    "message": "TrashClear All"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "summary": {
+    "message": "$ACCOUNT_COUNT$ accounts · $MESSAGE_COUNT$ messages in the trash.",
+    "description": "Shown before the confirmation, e.g. '3 accounts · 47 messages in the trash.'"
+  },
+  "confirmNotice": {
+    "message": "All messages in these trash folders will be deleted permanently."
+  },
+  "emptyButton": {
+    "message": "Empty all trash folders"
+  },
+  "cancelButton": {
+    "message": "Cancel"
+  },
+  "running": {
+    "message": "Deleting messages…"
+  },
+  "doneHeading": {
+    "message": "Done"
+  },
+  "nothingToEmpty": {
+    "message": "All trash folders are already empty."
+  },
+  "scanFailed": {
+    "message": "Could not read the trash folders."
+  },
+  "emptyFailed": {
+    "message": "Emptying the trash folders failed."
+  },
+  "stateError": {
+    "message": "unreadable"
+  },
+  "resultDeleted": {
+    "message": "$COUNT$ deleted",
+    "description": "Right-hand value in the result list."
+  },
+  "resultFailed": {
+    "message": "failed — $ERROR$"
+  },
+  "unknownError": {
+    "message": "Unknown error."
+  }
+}

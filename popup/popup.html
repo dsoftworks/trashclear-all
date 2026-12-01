@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="popupTitle">TrashClear All</h1>
+
+      <p id="status" class="status" data-i18n="loading">Loading…</p>
+
+      <ul id="accounts" class="list" hidden></ul>
+
+      <p id="error" class="error" hidden></p>
+
+      <p id="notice" class="notice" data-i18n="confirmNotice" hidden></p>
+
+      <div id="actions" class="actions" hidden>
+        <button id="cancel" type="button" class="secondary" data-i18n="cancelButton">
+          Cancel
+        </button>
+        <button id="confirm" type="button" class="primary" data-i18n="emptyButton">
+          Empty all
+        </button>
+      </div>
+
+      <ul id="results" class="list" hidden></ul>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

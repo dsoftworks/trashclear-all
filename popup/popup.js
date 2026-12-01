@@ -1,0 +1,158 @@
+"use strict";
+
+const statusNode = document.getElementById("status");
+const errorNode = document.getElementById("error");
+const accountsNode = document.getElementById("accounts");
+const resultsNode = document.getElementById("results");
+const noticeNode = document.getElementById("notice");
+const actionsNode = document.getElementById("actions");
+const confirmButton = document.getElementById("confirm");
+const cancelButton = document.getElementById("cancel");
+
+function message(key, substitutions) {
+  return messenger.i18n.getMessage(key, substitutions) || key;
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat(messenger.i18n.getUILanguage()).format(value);
+}
+
+function localize() {
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    const text = messenger.i18n.getMessage(node.dataset.i18n);
+    if (text) {
+      node.textContent = text;
+    }
+  }
+}
+
+function setStatus(text) {
+  statusNode.textContent = text;
+  statusNode.hidden = false;
+}
+
+function showError(error) {
+  errorNode.textContent = error?.message || String(error);
+  errorNode.hidden = false;
+}
+
+function clearError() {
+  errorNode.hidden = true;
+  errorNode.textContent = "";
+}
+
+async function send(command) {
+  const response = await messenger.runtime.sendMessage({ command });
+  if (!response || !response.ok) {
+    throw new Error(response?.error || message("unknownError"));
+  }
+  return response;
+}
+
+/** Builds one row: account name on the left, value on the right. */
+function makeRow(name, value, isError = false) {
+  const row = document.createElement("li");
+  if (isError) {
+    row.classList.add("error");
+  }
+
+  const nameNode = document.createElement("span");
+  nameNode.className = "name";
+  nameNode.textContent = name;
+
+  const valueNode = document.createElement("span");
+  valueNode.className = "count";
+  valueNode.textContent = value;
+
+  row.append(nameNode, valueNode);
+  return row;
+}
+
+function renderAccounts(accounts) {
+  accountsNode.replaceChildren();
+
+  for (const account of accounts) {
+    const failed = Boolean(account.error);
+    accountsNode.append(
+      makeRow(
+        account.accountName,
+        failed ? message("stateError") : formatNumber(account.count),
+        failed
+      )
+    );
+  }
+
+  accountsNode.hidden = accounts.length === 0;
+}
+
+function renderResults(results) {
+  resultsNode.replaceChildren();
+
+  for (const result of results) {
+    const failed = Boolean(result.error);
+    resultsNode.append(
+      makeRow(
+        result.accountName,
+        failed
+          ? message("resultFailed", [result.error])
+          : message("resultDeleted", [formatNumber(result.deleted)]),
+        failed
+      )
+    );
+  }
+
+  resultsNode.hidden = results.length === 0;
+}
+
+function setBusy(busy) {
+  confirmButton.disabled = busy;
+  cancelButton.disabled = busy;
+}
+
+async function start() {
+  localize();
+
+  try {
+    const { accounts } = await send("scan");
+    renderAccounts(accounts);
+
+    const total = accounts.reduce((sum, account) => sum + (account.count || 0), 0);
+
+    if (total === 0) {
+      setStatus(message("nothingToEmpty"));
+      return;
+    }
+
+    setStatus(message("summary", [formatNumber(accounts.length), formatNumber(total)]));
+    noticeNode.hidden = false;
+    actionsNode.hidden = false;
+    confirmButton.focus();
+  } catch (error) {
+    setStatus(message("scanFailed"));
+    showError(error);
+  }
+}
+
+confirmButton.addEventListener("click", async () => {
+  clearError();
+  setBusy(true);
+  actionsNode.hidden = true;
+  noticeNode.hidden = true;
+  accountsNode.hidden = true;
+  setStatus(message("running"));
+
+  try {
+    const { results } = await send("emptyAll");
+    renderResults(results);
+    setStatus(message("doneHeading"));
+  } catch (error) {
+    setStatus(message("emptyFailed"));
+    showError(error);
+  } finally {
+    setBusy(false);
+  }
+});
+
+cancelButton.addEventListener("click", () => window.close());
+
+start();

@@ -1,0 +1,55 @@
+{
+  "extensionDescription": {
+    "message": "Den Papierkorb aller E-Mail-Konten mit einem Schritt leeren."
+  },
+  "actionTitle": {
+    "message": "Papierkorb aller Konten leeren"
+  },
+  "popupTitle": {
+    "message": "TrashClear All"
+  },
+  "loading": {
+    "message": "Wird geladen…"
+  },
+  "summary": {
+    "message": "$ACCOUNT_COUNT$ Konten · $MESSAGE_COUNT$ Nachrichten im Papierkorb.",
+    "description": "Wird vor der Bestätigung angezeigt, z. B. '3 Konten · 47 Nachrichten im Papierkorb.'"
+  },
+  "confirmNotice": {
+    "message": "Alle Nachrichten in diesen Papierkörben werden endgültig gelöscht."
+  },
+  "emptyButton": {
+    "message": "Alle Papierkörbe leeren"
+  },
+  "cancelButton": {
+    "message": "Abbrechen"
+  },
+  "running": {
+    "message": "Nachrichten werden gelöscht…"
+  },
+  "doneHeading": {
+    "message": "Fertig"
+  },
+  "nothingToEmpty": {
+    "message": "Alle Papierkörbe sind bereits leer."
+  },
+  "scanFailed": {
+    "message": "Die Papierkörbe konnten nicht gelesen werden."
+  },
+  "emptyFailed": {
+    "message": "Das Leeren der Papierkörbe ist fehlgeschlagen."
+  },
+  "stateError": {
+    "message": "nicht lesbar"
+  },
+  "resultDeleted": {
+    "message": "$COUNT$ gelöscht",
+    "description": "Rechter Wert in der Ergebnisliste."
+  },
+  "resultFailed": {
+    "message": "Fehler — $ERROR$"
+  },
+  "unknownError": {
+    "message": "Unbekannter Fehler."
+  }
+}
