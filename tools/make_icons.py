@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Generates the add-on icons.
 
-The icons are simple flat shapes, so they are drawn at 8x and downscaled with
-Lanczos for smooth edges. Run from the repository root:
+Uses the colour world of the other d* tools (dAssistent, dTranslate):
+a lilac-to-plum gradient tile with a white glyph and a sparkle on top.
+
+Run from the repository root:
 
     python3 tools/make_icons.py
 """
@@ -13,8 +15,10 @@ from PIL import Image, ImageDraw
 
 SCALE = 8
 SIZE = 64
-BLUE = (10, 132, 255, 255)
+GRADIENT_START = (0xBD, 0xA6, 0xD0)
+GRADIENT_END = (0x75, 0x5F, 0x81)
 WHITE = (255, 255, 255, 255)
+TRANSPARENT = (0, 0, 0, 0)
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "icons"
 
@@ -23,67 +27,76 @@ def s(value: float) -> int:
     return round(value * SCALE)
 
 
-def draw_icon() -> Image.Image:
-    size = SIZE * SCALE
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
+def gradient(size: int) -> Image.Image:
+    """Diagonal gradient from the light lilac to the dark plum corner."""
+    image = Image.new("RGB", (size, size))
+    pixels = image.load()
+    span = 2 * (size - 1)
 
-    # Rounded blue tile
-    draw.rounded_rectangle(
-        (s(1), s(1), s(63), s(63)),
-        radius=s(14),
-        fill=BLUE,
-    )
-
-    # Lid
-    draw.rounded_rectangle(
-        (s(15), s(22), s(49), s(27)),
-        radius=s(2.5),
-        fill=WHITE,
-    )
-    # Handle
-    draw.rounded_rectangle(
-        (s(26), s(17), s(38), s(21)),
-        radius=s(2),
-        fill=WHITE,
-    )
-
-    # Body
-    draw.rounded_rectangle(
-        (s(18), s(28), s(46), s(51)),
-        radius=s(4),
-        fill=WHITE,
-    )
-
-    # Slots punched out of the body
-    for x in (24, 32, 40):
-        draw.rounded_rectangle(
-            (s(x - 1.75), s(33), s(x + 1.75), s(46)),
-            radius=s(1.75),
-            fill=BLUE,
-        )
-
-    # Sparkle, top right
-    cx, cy, r = s(50), s(11), s(7.5)
-    inner = 0.24
-    points = [
-        (cx, cy - r),
-        (cx + inner * r, cy - inner * r),
-        (cx + r, cy),
-        (cx + inner * r, cy + inner * r),
-        (cx, cy + r),
-        (cx - inner * r, cy + inner * r),
-        (cx - r, cy),
-        (cx - inner * r, cy - inner * r),
-    ]
-    draw.polygon(points, fill=WHITE)
+    for y in range(size):
+        for x in range(size):
+            t = (x + y) / span
+            pixels[x, y] = tuple(
+                round(start + (end - start) * t)
+                for start, end in zip(GRADIENT_START, GRADIENT_END)
+            )
 
     return image
 
 
+def glyph(size: int) -> Image.Image:
+    """White trash can with a sparkle, on a transparent layer."""
+    layer = Image.new("RGBA", (size, size), TRANSPARENT)
+    draw = ImageDraw.Draw(layer)
+
+    # Trash can
+    draw.rounded_rectangle((s(15), s(26), s(49), s(31)), radius=s(2.5), fill=WHITE)
+    draw.rounded_rectangle((s(26), s(20), s(38), s(24)), radius=s(2), fill=WHITE)
+    draw.rounded_rectangle((s(18), s(32), s(46), s(54)), radius=s(4), fill=WHITE)
+
+    # Slots are punched out so the gradient shows through
+    for x in (24, 32, 40):
+        draw.rounded_rectangle(
+            (s(x - 1.75), s(37), s(x + 1.75), s(49)),
+            radius=s(1.75),
+            fill=TRANSPARENT,
+        )
+
+    # Sparkle above the can
+    cx, cy, r = s(32), s(12), s(6)
+    inner = 0.24
+    draw.polygon(
+        [
+            (cx, cy - r),
+            (cx + inner * r, cy - inner * r),
+            (cx + r, cy),
+            (cx + inner * r, cy + inner * r),
+            (cx, cy + r),
+            (cx - inner * r, cy + inner * r),
+            (cx - r, cy),
+            (cx - inner * r, cy - inner * r),
+        ],
+        fill=WHITE,
+    )
+
+    return layer
+
+
+def draw_icon(size: int) -> Image.Image:
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (s(1), s(1), s(63), s(63)), radius=s(14), fill=255
+    )
+
+    tile = gradient(size).convert("RGBA")
+    tile.alpha_composite(glyph(size))
+    tile.putalpha(mask)
+    return tile
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    icon = draw_icon()
+    icon = draw_icon(SIZE * SCALE)
 
     for pixels in (32, 64):
         resized = icon.resize((pixels, pixels), Image.LANCZOS)
