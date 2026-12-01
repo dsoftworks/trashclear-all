@@ -4,7 +4,7 @@
 
 TrashClear All is a Thunderbird add-on that empties the Trash folder of *all* configured mail accounts in one step, instead of clicking through each account one by one.
 
-> **Status:** 0.1.0, early development. Not published on addons.thunderbird.net yet.
+> **Status:** 1.0.0 — release ready, not published on addons.thunderbird.net yet.
 
 ## Features
 
