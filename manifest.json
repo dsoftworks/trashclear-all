@@ -4,6 +4,12 @@
   "version": "0.1.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
+  "author": "Christian Diekow",
+  "developer": {
+    "name": "dsoftworks",
+    "url": "https://github.com/dsoftworks"
+  },
+  "homepage_url": "https://github.com/dsoftworks/trashclear-all",
   "browser_specific_settings": {
     "gecko": {
       "id": "trashclear-all@dsoftworks.de",

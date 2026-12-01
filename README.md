@@ -35,6 +35,22 @@ The work runs in the background page, so closing the popup does not abort a runn
 
 No `storage`, no host permissions, no remote code.
 
+## Privacy
+
+The add-on has no telemetry, no analytics and no servers of its own. The only
+network traffic is the ordinary deletion of messages, which goes to your own
+mail servers through Thunderbird. Nothing is stored or sent anywhere else.
+
+## Known limitations
+
+- **No compaction.** The messages are deleted permanently, but reclaiming disk
+  space in a local mbox file is a separate step. Thunderbird compacts
+  automatically past its threshold, or you can compact manually via
+  *Right click → Compact*. The MailExtensions API has no function for it.
+- **Subfolders of a trash folder are not emptied**, only the messages directly
+  inside it.
+
+
 ## Requirements
 
 - Thunderbird 128 or newer (MailExtensions)
