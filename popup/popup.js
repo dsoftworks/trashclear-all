@@ -91,9 +91,12 @@ function renderAccounts(accounts) {
 }
 
 function renderResults(results, container = resultsNode) {
+  // Accounts without deletions are only noise; errors always stay visible.
+  const relevant = results.filter((result) => result.error || result.deleted > 0);
+
   container.replaceChildren();
 
-  for (const result of results) {
+  for (const result of relevant) {
     const failed = Boolean(result.error);
     container.append(
       makeRow(
@@ -106,7 +109,8 @@ function renderResults(results, container = resultsNode) {
     );
   }
 
-  container.hidden = results.length === 0;
+  container.hidden = relevant.length === 0;
+  return relevant.length;
 }
 
 function formatTime(timestamp) {
@@ -117,12 +121,16 @@ function formatTime(timestamp) {
 }
 
 function renderLastRun(run) {
+  lastRunNode.hidden = true;
   if (!run) {
     return;
   }
 
+  if (renderResults(run.results, lastResultsNode) === 0) {
+    return;
+  }
+
   lastRunLabel.textContent = message("lastRun", [formatTime(run.finishedAt)]);
-  renderResults(run.results, lastResultsNode);
   lastRunNode.hidden = false;
 }
 
