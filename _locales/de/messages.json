@@ -69,5 +69,8 @@
   },
   "unknownError": {
     "message": "Unbekannter Fehler."
+  },
+  "busy": {
+    "message": "Es läuft bereits eine Bereinigung. Bitte warte, bis sie fertig ist."
   }
 }

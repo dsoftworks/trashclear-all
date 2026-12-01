@@ -69,5 +69,8 @@
   },
   "unknownError": {
     "message": "Unknown error."
+  },
+  "busy": {
+    "message": "A cleanup is already running. Please wait until it finishes."
   }
 }

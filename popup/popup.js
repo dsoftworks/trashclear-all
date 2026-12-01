@@ -44,7 +44,9 @@ function clearError() {
 async function send(command) {
   const response = await messenger.runtime.sendMessage({ command });
   if (!response || !response.ok) {
-    throw new Error(response?.error || message("unknownError"));
+    const error = new Error(response?.error || message("unknownError"));
+    error.code = response?.code || null;
+    throw error;
   }
   return response;
 }
@@ -128,6 +130,10 @@ async function start() {
     actionsNode.hidden = false;
     confirmButton.focus();
   } catch (error) {
+    if (error.code === "busy") {
+      setStatus(message("busy"));
+      return;
+    }
     setStatus(message("scanFailed"));
     showError(error);
   }
@@ -146,6 +152,10 @@ confirmButton.addEventListener("click", async () => {
     renderResults(results);
     setStatus(message("doneHeading"));
   } catch (error) {
+    if (error.code === "busy") {
+      setStatus(message("busy"));
+      return;
+    }
     setStatus(message("emptyFailed"));
     showError(error);
   } finally {

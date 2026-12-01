@@ -15,7 +15,9 @@ let busy = false;
 
 async function withLock(task) {
   if (busy) {
-    throw new Error("Another operation is already running.");
+    const error = new Error("Another operation is already running.");
+    error.code = "busy";
+    throw error;
   }
   busy = true;
   try {
@@ -154,7 +156,8 @@ messenger.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   command().then(
     (response) => sendResponse({ ok: true, ...response }),
-    (error) => sendResponse({ ok: false, error: describeError(error) })
+    (error) =>
+      sendResponse({ ok: false, error: describeError(error), code: error?.code || null })
   );
 
   // Keeps the message channel open for the async response.
