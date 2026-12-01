@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw
 
 SCALE = 8
 SIZE = 64
-GRADIENT_START = (0xBD, 0xA6, 0xD0)
-GRADIENT_END = (0x75, 0x5F, 0x81)
+GRADIENT_START = (0xD9, 0xCB, 0xDE)
+GRADIENT_END = (0x73, 0x59, 0x82)
 WHITE = (255, 255, 255, 255)
 TRANSPARENT = (0, 0, 0, 0)
 
@@ -70,7 +70,7 @@ def glyph(size: int) -> Image.Image:
 def draw_icon(size: int) -> Image.Image:
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        (s(1), s(1), s(63), s(63)), radius=s(14), fill=255
+        (s(1), s(1), s(63), s(63)), radius=s(12), fill=255
     )
 
     tile = gradient(size).convert("RGBA")
