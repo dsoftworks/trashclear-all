@@ -33,8 +33,9 @@ The work runs in the background page, so closing the popup does not abort a runn
 | `accountsRead` | list mail accounts and their folders |
 | `messagesRead` | read the message ids inside the trash folders |
 | `messagesDelete` | permanently delete those messages |
+| `storage` | remember the last cleanup result, so it survives a restart |
 
-No `storage`, no host permissions, no remote code.
+No host permissions, no remote code.
 
 ## Privacy
 

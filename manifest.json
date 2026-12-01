@@ -19,7 +19,8 @@
   "permissions": [
     "accountsRead",
     "messagesRead",
-    "messagesDelete"
+    "messagesDelete",
+    "storage"
   ],
   "browser_action": {
     "default_title": "__MSG_actionTitle__",

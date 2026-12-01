@@ -14,7 +14,17 @@ const DELETE_BATCH_SIZE = 100;
 let busy = false;
 
 // Result of the most recent cleanup, so the popup can show it after being reopened.
+const STORAGE_KEY = "lastRun";
 let lastRun = null;
+const storageReady = messenger.storage.local
+  .get(STORAGE_KEY)
+  .then((stored) => {
+    const value = stored?.[STORAGE_KEY];
+    if (Array.isArray(value?.results)) {
+      lastRun = value;
+    }
+  })
+  .catch(() => {});
 
 async function withLock(task) {
   if (busy) {
@@ -100,6 +110,7 @@ async function emptyFolder(folderId) {
 }
 
 async function scan() {
+  await storageReady;
   const entries = await getTrashFolders();
   const accounts = [];
 
@@ -124,6 +135,7 @@ async function scan() {
 }
 
 async function emptyAll() {
+  await storageReady;
   const entries = await getTrashFolders();
   const results = [];
 
@@ -141,6 +153,11 @@ async function emptyAll() {
 
   if (results.length > 0) {
     lastRun = { finishedAt: Date.now(), results };
+    try {
+      await messenger.storage.local.set({ [STORAGE_KEY]: lastRun });
+    } catch {
+      // A storage failure must not turn a successful cleanup into an error.
+    }
   }
 
   return { results, lastRun };
