@@ -1,0 +1,19 @@
+# Build artifacts
+*.xpi
+*.zip
+web-ext-artifacts/
+dist/
+
+# Dependencies (only needed if web-ext or tests are added later)
+node_modules/
+
+# Local secrets and signing material
+.env
+*.pem
+*.key
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
