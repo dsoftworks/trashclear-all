@@ -45,39 +45,24 @@ def gradient(size: int) -> Image.Image:
 
 
 def glyph(size: int) -> Image.Image:
-    """White trash can with a sparkle, on a transparent layer."""
+    """White trash can on a transparent layer."""
     layer = Image.new("RGBA", (size, size), TRANSPARENT)
     draw = ImageDraw.Draw(layer)
 
-    # Trash can
-    draw.rounded_rectangle((s(15), s(26), s(49), s(31)), radius=s(2.5), fill=WHITE)
-    draw.rounded_rectangle((s(26), s(20), s(38), s(24)), radius=s(2), fill=WHITE)
-    draw.rounded_rectangle((s(18), s(32), s(46), s(54)), radius=s(4), fill=WHITE)
+    # Handle and lid
+    draw.rounded_rectangle((s(26), s(12), s(38), s(16)), radius=s(2), fill=WHITE)
+    draw.rounded_rectangle((s(13), s(21), s(51), s(30)), radius=s(2.5), fill=WHITE)
+
+    # Body
+    draw.rounded_rectangle((s(16), s(30), s(48), s(56)), radius=s(4), fill=WHITE)
 
     # Slots are punched out so the gradient shows through
     for x in (24, 32, 40):
         draw.rounded_rectangle(
-            (s(x - 1.75), s(37), s(x + 1.75), s(49)),
+            (s(x - 1.75), s(35), s(x + 1.75), s(51)),
             radius=s(1.75),
             fill=TRANSPARENT,
         )
-
-    # Sparkle above the can
-    cx, cy, r = s(32), s(12), s(6)
-    inner = 0.24
-    draw.polygon(
-        [
-            (cx, cy - r),
-            (cx + inner * r, cy - inner * r),
-            (cx + r, cy),
-            (cx + inner * r, cy + inner * r),
-            (cx, cy + r),
-            (cx - inner * r, cy + inner * r),
-            (cx - r, cy),
-            (cx - inner * r, cy - inner * r),
-        ],
-        fill=WHITE,
-    )
 
     return layer
 
