@@ -3,7 +3,7 @@
     "message": "Den Papierkorb aller E-Mail-Konten mit einem Schritt leeren."
   },
   "actionTitle": {
-    "message": "Papierkorb aller Konten leeren"
+    "message": "Papierkorb leeren"
   },
   "popupTitle": {
     "message": "TrashClear All"
@@ -12,8 +12,16 @@
     "message": "Wird geladen…"
   },
   "summary": {
-    "message": "$ACCOUNT_COUNT$ Konten · $MESSAGE_COUNT$ Nachrichten im Papierkorb.",
-    "description": "Wird vor der Bestätigung angezeigt, z. B. '3 Konten · 47 Nachrichten im Papierkorb.'"
+    "message": "Konten: $ACCOUNT_COUNT$ · Nachrichten im Papierkorb: $MESSAGE_COUNT$",
+    "description": "Wird vor der Bestätigung angezeigt.",
+    "placeholders": {
+      "account_count": {
+        "content": "$1"
+      },
+      "message_count": {
+        "content": "$2"
+      }
+    }
   },
   "confirmNotice": {
     "message": "Alle Nachrichten in diesen Papierkörben werden endgültig gelöscht."
@@ -44,10 +52,20 @@
   },
   "resultDeleted": {
     "message": "$COUNT$ gelöscht",
-    "description": "Rechter Wert in der Ergebnisliste."
+    "description": "Rechter Wert in der Ergebnisliste.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "resultFailed": {
-    "message": "Fehler — $ERROR$"
+    "message": "Fehler — $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
   },
   "unknownError": {
     "message": "Unbekannter Fehler."

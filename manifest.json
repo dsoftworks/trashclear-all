@@ -28,6 +28,8 @@
     "64": "icons/trash-64.png"
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": [
+      "background.js"
+    ]
   }
 }

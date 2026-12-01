@@ -3,7 +3,7 @@
     "message": "Empty the trash folder of every mail account in one step."
   },
   "actionTitle": {
-    "message": "Empty the trash of all accounts"
+    "message": "Empty trash"
   },
   "popupTitle": {
     "message": "TrashClear All"
@@ -12,8 +12,16 @@
     "message": "Loading…"
   },
   "summary": {
-    "message": "$ACCOUNT_COUNT$ accounts · $MESSAGE_COUNT$ messages in the trash.",
-    "description": "Shown before the confirmation, e.g. '3 accounts · 47 messages in the trash.'"
+    "message": "Accounts: $ACCOUNT_COUNT$ · Messages in the trash: $MESSAGE_COUNT$",
+    "description": "Shown before the confirmation.",
+    "placeholders": {
+      "account_count": {
+        "content": "$1"
+      },
+      "message_count": {
+        "content": "$2"
+      }
+    }
   },
   "confirmNotice": {
     "message": "All messages in these trash folders will be deleted permanently."
@@ -44,10 +52,20 @@
   },
   "resultDeleted": {
     "message": "$COUNT$ deleted",
-    "description": "Right-hand value in the result list."
+    "description": "Right-hand value in the result list.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "resultFailed": {
-    "message": "failed — $ERROR$"
+    "message": "failed — $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
   },
   "unknownError": {
     "message": "Unknown error."
