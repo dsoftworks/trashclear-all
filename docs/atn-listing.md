@@ -74,6 +74,10 @@ Permissions:
 There is no remote code, no network request and no telemetry. No host
 permissions are requested.
 
+The validator warns about `accountsRead`, `messagesRead` and `messagesDelete`
+because they are Thunderbird MailExtensions permissions and therefore not part
+of the Firefox permission list used by that check.
+
 How to test:
 
 1. Move a few messages into the trash of any account.
@@ -143,6 +147,10 @@ Berechtigungen:
 
 Kein Remote-Code, keine Netzwerkanfragen, keine Telemetrie. Es werden keine
 Host-Berechtigungen angefordert.
+
+Der Validator warnt bei `accountsRead`, `messagesRead` und `messagesDelete`, weil
+das Thunderbird-MailExtensions-Rechte sind und damit nicht in der
+Firefox-Berechtigungsliste dieser Prüfung stehen.
 
 Testablauf:
 
