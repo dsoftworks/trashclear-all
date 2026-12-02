@@ -48,7 +48,7 @@ Good to know:
 - Deleted messages are gone permanently; they are not moved to a second trash.
 - Local folders are deleted from but not compacted. Thunderbird compacts them
   on its own schedule, or use *Right click → Compact*.
-- Subfolders inside a trash folder are not touched.
+- Subfolders inside a trash folder are removed together with it, exactly like Thunderbird's own Empty Trash command does.
 
 ### Notes to reviewer
 
@@ -129,7 +129,7 @@ Gut zu wissen:
 - Lokale Ordner werden geleert, aber nicht komprimiert. Das erledigt
   Thunderbird nach eigenem Zeitplan, oder manuell per *Rechtsklick →
   Komprimieren*.
-- Unterordner innerhalb eines Papierkorbs bleiben unangetastet.
+- Unterordner innerhalb eines Papierkorbs werden mitgelöscht, genau wie beim eingebauten Befehl „Papierkorb leeren“.
 
 ### Hinweise für die Prüfung
 
