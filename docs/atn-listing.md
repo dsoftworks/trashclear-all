@@ -56,10 +56,17 @@ What it does:
 
 - Finds trash folders with `folders.query({ specialUse: ["trash"] })` and reads
   their message counts with `folders.getFolderInfo()`.
-- After the user confirms in the popup, it collects message ids with
-  `messages.list()` (following the API pagination) and deletes them in batches
-  of 100 with `messages.delete(ids, { deletePermanently: true })`. On older
-  Thunderbird versions it falls back to the deprecated boolean argument.
+- After the user confirms in the popup, it calls Thunderbird's own
+  `nsIMsgFolder.emptyTrash()` for every trash folder through a small experiment
+  API (`api/`). This is the same operation as the built-in Empty Trash command
+  and is required because `messages.delete(deletePermanently: true)` only sets
+  the IMAP `\Deleted` flag without expunging, leaving the messages on the
+  server until Thunderbird exits.
+- The experiment exposes a single function, `emptyTrash(accountId)`: it looks
+  up the account's trash folder, calls `emptyTrash()` and returns the message
+  count. It does not touch any other folder or message.
+- If the privileged API is unavailable, the add-on falls back to
+  `messages.list()` plus batched `messages.delete()`.
 - Shows the result per account and stores the last run in `storage.local`, so
   it survives reopening the popup and restarting Thunderbird.
 
@@ -130,10 +137,19 @@ Was das Add-on tut:
 
 - Findet Papierkörbe über `folders.query({ specialUse: ["trash"] })` und liest
   die Nachrichtenzahl mit `folders.getFolderInfo()`.
-- Nach der Bestätigung im Popup werden die Message-IDs mit `messages.list()`
-  gelesen (inklusive Pagination) und in 100er-Blöcken mit
-  `messages.delete(ids, { deletePermanently: true })` gelöscht. Auf älteren
-  Thunderbird-Versionen greift der Fallback auf das veraltete Boolean-Argument.
+- Nach der Bestätigung im Popup ruft das Add-on für jeden Papierkorb
+  Thunderbirds eigenes `nsIMsgFolder.emptyTrash()` über eine kleine
+  Experiment-API (`api/`) auf. Das ist dieselbe Operation wie der eingebaute
+  Befehl „Papierkorb leeren" und nötig, weil
+  `messages.delete(deletePermanently: true)` bei IMAP nur das
+  `\Deleted`-Flag setzt und nicht expungt — die Nachrichten blieben sonst bis
+  zum Beenden von Thunderbird auf dem Server.
+- Die Experiment-API stellt genau eine Funktion bereit,
+  `emptyTrash(accountId)`: Sie sucht den Papierkorb des Kontos, ruft
+  `emptyTrash()` auf und liefert die Nachrichtenzahl. Andere Ordner oder
+  Nachrichten werden nicht angefasst.
+- Ist die privilegierte API nicht verfügbar, greift der Fallback auf
+  `messages.list()` und blockweises `messages.delete()`.
 - Zeigt das Ergebnis pro Konto und speichert den letzten Lauf in
   `storage.local`, damit er Popup-Schließen und Neustarts übersteht.
 

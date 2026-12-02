@@ -99,7 +99,7 @@ async function deletePermanently(messageIds) {
   }
 }
 
-async function emptyFolder(folderId) {
+async function emptyFolderWithMessagesApi(folderId) {
   const ids = await collectMessageIds(folderId);
 
   for (let offset = 0; offset < ids.length; offset += DELETE_BATCH_SIZE) {
@@ -107,6 +107,18 @@ async function emptyFolder(folderId) {
   }
 
   return ids.length;
+}
+
+/**
+ * Prefers the privileged emptyTrash() implementation: it also expunges the
+ * messages on IMAP servers, which messages.delete() does not.
+ */
+async function emptyFolder(accountId, folderId) {
+  if (messenger.trashclear?.emptyTrash) {
+    const { deleted } = await messenger.trashclear.emptyTrash(accountId);
+    return deleted;
+  }
+  return emptyFolderWithMessagesApi(folderId);
 }
 
 async function scan() {
@@ -143,7 +155,7 @@ async function emptyAll() {
     const result = { accountName: account.name, deleted: 0, error: null };
 
     try {
-      result.deleted = await emptyFolder(folder.id);
+      result.deleted = await emptyFolder(account.id, folder.id);
     } catch (error) {
       result.error = describeError(error);
     }

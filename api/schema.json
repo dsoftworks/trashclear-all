@@ -1,0 +1,29 @@
+[
+  {
+    "namespace": "trashclear",
+    "description": "Empty a trash folder the same way Thunderbird's own Empty Trash command does.",
+    "functions": [
+      {
+        "name": "emptyTrash",
+        "type": "function",
+        "async": true,
+        "description": "Empties the trash folder of the given account and triggers the server side expunge.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "type": "string",
+            "description": "The id of the mail account whose trash folder should be emptied."
+          }
+        ],
+        "returns": {
+          "type": "object",
+          "properties": {
+            "deleted": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    ]
+  }
+]

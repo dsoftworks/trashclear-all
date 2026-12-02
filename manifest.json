@@ -38,5 +38,21 @@
     "scripts": [
       "background.js"
     ]
+  },
+  "experiment_apis": {
+    "trashclear": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "trashclear"
+          ]
+        ],
+        "script": "api/implementation.js"
+      }
+    }
   }
 }
