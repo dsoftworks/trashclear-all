@@ -13,7 +13,7 @@ var { ExtensionCommon } = ChromeUtils.importESModule(
 
 const FLAGS = Components.interfaces.nsMsgFolderFlags;
 const POLL_INTERVAL_MS = 250;
-const EMPTY_TRASH_TIMEOUT_MS = 30000;
+const EMPTY_TRASH_TIMEOUT_MS = 5000;
 
 function getTrashFolder(server) {
   return server.rootFolder.getFolderWithFlags(FLAGS.Trash);
@@ -60,15 +60,15 @@ async function emptyTrashImpl(accountId) {
     return { deleted };
   }
 
+  // The folder is deleted and recreated by Thunderbird, so the counter can
+  // lag behind. Waiting is best effort only; the deletion itself is already
+  // on its way and must not be reported as a failure.
   const deadline = Date.now() + EMPTY_TRASH_TIMEOUT_MS;
-  while (Date.now() < deadline) {
+  while (Date.now() < deadline && remainingMessages(server) > 0) {
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-    if (remainingMessages(server) <= 0) {
-      return { deleted };
-    }
   }
 
-  throw new Error("Timeout while waiting for the IMAP server");
+  return { deleted };
 }
 
 this.trashclear = class extends ExtensionCommon.ExtensionAPI {
@@ -79,7 +79,9 @@ this.trashclear = class extends ExtensionCommon.ExtensionAPI {
           try {
             return await emptyTrashImpl(accountId);
           } catch (error) {
-            // Surface the real reason instead of "An unexpected error occurred".
+            // The API layer replaces unknown errors with a generic message, so
+            // log the real one for the browser console as well.
+            console.error("trashclear emptyTrash failed", error);
             throw new Error(
               `emptyTrash failed: ${error?.name || "Error"}: ${
                 error?.message || error
