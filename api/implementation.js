@@ -11,87 +11,81 @@ var { ExtensionCommon } = ChromeUtils.importESModule(
   "resource://gre/modules/ExtensionCommon.sys.mjs"
 );
 
-const EMPTY_TRASH_TIMEOUT_MS = 20000;
+const FLAGS = Components.interfaces.nsMsgFolderFlags;
+const POLL_INTERVAL_MS = 250;
+const EMPTY_TRASH_TIMEOUT_MS = 30000;
+
+function getTrashFolder(server) {
+  return server.rootFolder.getFolderWithFlags(FLAGS.Trash);
+}
+
+function remainingMessages(server) {
+  try {
+    const trash = getTrashFolder(server);
+    return trash ? trash.getTotalMessages(false) : 0;
+  } catch {
+    // The folder can be recreated while the operation is running.
+    return 0;
+  }
+}
+
+async function emptyTrashImpl(accountId) {
+  const { MailServices } = ChromeUtils.importESModule(
+    "resource:///modules/MailServices.sys.mjs"
+  );
+
+  const account = MailServices.accounts.getAccount(accountId);
+  if (!account) {
+    throw new Error(`Unknown account: ${accountId}`);
+  }
+
+  const server = account.incomingServer;
+  const trash = getTrashFolder(server);
+  if (!trash) {
+    throw new Error(`No trash folder for account: ${accountId}`);
+  }
+
+  const deleted = trash.getTotalMessages(false);
+  if (deleted <= 0) {
+    return { deleted: 0 };
+  }
+
+  // Thunderbird's own code calls emptyTrash(null); a JavaScript listener object
+  // does not survive the XPConnect boundary, so completion is observed by
+  // polling the remaining message count instead.
+  trash.emptyTrash(null);
+
+  if (server.type !== "imap") {
+    // Local and POP3 trash folders are emptied synchronously.
+    return { deleted };
+  }
+
+  const deadline = Date.now() + EMPTY_TRASH_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+    if (remainingMessages(server) <= 0) {
+      return { deleted };
+    }
+  }
+
+  throw new Error("Timeout while waiting for the IMAP server");
+}
 
 this.trashclear = class extends ExtensionCommon.ExtensionAPI {
   getAPI(context) {
     return {
       trashclear: {
         async emptyTrash(accountId) {
-          const { MailServices } = ChromeUtils.importESModule(
-            "resource:///modules/MailServices.sys.mjs"
-          );
-
-          const account = MailServices.accounts.getAccount(accountId);
-          if (!account) {
-            throw new Error(`Unknown account: ${accountId}`);
-          }
-
-          const server = account.incomingServer;
-          const trash = server.rootFolder.getFolderWithFlags(
-            Components.interfaces.nsMsgFolderFlags.Trash
-          );
-          if (!trash) {
-            throw new Error(`No trash folder for account: ${accountId}`);
-          }
-
-          // Thunderbird's EmptyTrash returns without calling the listener when
-          // there is nothing to do, so skip that case instead of waiting.
-          const deleted = trash.getTotalMessages(false);
-          if (deleted <= 0) {
-            return { deleted: 0 };
-          }
-
-          if (server.type !== "imap") {
-            // Local and POP3 trash folders are emptied synchronously inside the
-            // call; their implementation never invokes the url listener.
-            trash.emptyTrash(null);
-            return { deleted };
-          }
-
-          // IMAP deletes run through the server, so wait for the completion
-          // listener. The timeout guards against going offline mid-flight,
-          // where the listener would never fire.
-          await new Promise((resolve, reject) => {
-            let settled = false;
-            let timer = null;
-            const finish = (callback, value) => {
-              if (settled) {
-                return;
-              }
-              settled = true;
-              if (timer !== null) {
-                clearTimeout(timer);
-              }
-              callback(value);
-            };
-            timer = setTimeout(
-              () =>
-                finish(
-                  reject,
-                  new Error("Timeout while waiting for the IMAP server")
-                ),
-              EMPTY_TRASH_TIMEOUT_MS
+          try {
+            return await emptyTrashImpl(accountId);
+          } catch (error) {
+            // Surface the real reason instead of "An unexpected error occurred".
+            throw new Error(
+              `emptyTrash failed: ${error?.name || "Error"}: ${
+                error?.message || error
+              }`
             );
-
-            trash.emptyTrash({
-              onStartRunningUrl() {},
-              onStopRunningUrl(url, status) {
-                if (Components.isSuccessCode(status)) {
-                  finish(resolve);
-                } else {
-                  finish(
-                    reject,
-                    new Error(
-                      `Emptying the trash failed (0x${status.toString(16)})`
-                    )
-                  );
-                }
-              },
-            });
-          });
-
-          return { deleted };
+          }
         },
       },
     };
