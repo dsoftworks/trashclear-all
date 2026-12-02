@@ -12,6 +12,10 @@ node_modules/
 *.pem
 *.key
 
+# Python bytecode (icon generator)
+__pycache__/
+*.pyc
+
 # Editor and OS noise
 .DS_Store
 .idea/
