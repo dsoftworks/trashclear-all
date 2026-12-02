@@ -14,7 +14,7 @@ Copy-paste material for the submission form. Version 1.0.0.
 | Support | https://github.com/dsoftworks/trashclear-all/issues |
 | Support email | cdiekow@dsoftworks.de |
 | Privacy policy | not required — the add-on collects no data |
-| Requires | Thunderbird 128.0 or newer (from the manifest) |
+| Requires | Thunderbird 128.0 to 153.* (from the manifest) |
 
 ## English
 
