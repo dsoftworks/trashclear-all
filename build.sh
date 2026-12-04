@@ -11,6 +11,6 @@ out="dist/trashclear-all-${version}.xpi"
 mkdir -p dist
 rm -f "$out"
 
-zip -qr "$out" manifest.json background.js api popup icons _locales
+zip -qr "$out" manifest.json background.js popup icons _locales
 
 echo "built $out"

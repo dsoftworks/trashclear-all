@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "TrashClear All",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "author": "Christian Diekow",
@@ -13,8 +13,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "trashclear-all@dsoftworks.de",
-      "strict_min_version": "128.0",
-      "strict_max_version": "153.*"
+      "strict_min_version": "128.0"
     }
   },
   "permissions": [
@@ -39,21 +38,5 @@
     "scripts": [
       "background.js"
     ]
-  },
-  "experiment_apis": {
-    "trashclear": {
-      "schema": "api/schema.json",
-      "parent": {
-        "scopes": [
-          "addon_parent"
-        ],
-        "paths": [
-          [
-            "trashclear"
-          ]
-        ],
-        "script": "api/implementation.js"
-      }
-    }
   }
 }

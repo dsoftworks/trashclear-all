@@ -99,7 +99,7 @@ async function deletePermanently(messageIds) {
   }
 }
 
-async function emptyFolderWithMessagesApi(folderId) {
+async function emptyFolder(folderId) {
   const ids = await collectMessageIds(folderId);
 
   for (let offset = 0; offset < ids.length; offset += DELETE_BATCH_SIZE) {
@@ -110,15 +110,23 @@ async function emptyFolderWithMessagesApi(folderId) {
 }
 
 /**
- * Prefers the privileged emptyTrash() implementation: it also expunges the
- * messages on IMAP servers, which messages.delete() does not.
+ * Re-displays the folder the user is currently looking at, if it was one of the
+ * emptied ones. The folder notifications alone do not always repaint the
+ * message list.
  */
-async function emptyFolder(accountId, folderId) {
-  if (messenger.trashclear?.emptyTrash) {
-    const { deleted } = await messenger.trashclear.emptyTrash(accountId);
-    return deleted;
+async function refreshDisplayedFolder(emptiedIds) {
+  try {
+    const [tab] = await messenger.mailTabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    const displayed = tab?.displayedFolder?.id;
+    if (displayed && emptiedIds.has(displayed)) {
+      await messenger.mailTabs.update(tab.id, { displayedFolder: displayed });
+    }
+  } catch {
+    // A failed refresh must not turn a successful cleanup into an error.
   }
-  return emptyFolderWithMessagesApi(folderId);
 }
 
 async function scan() {
@@ -155,13 +163,15 @@ async function emptyAll() {
     const result = { accountName: account.name, deleted: 0, error: null };
 
     try {
-      result.deleted = await emptyFolder(account.id, folder.id);
+      result.deleted = await emptyFolder(folder.id);
     } catch (error) {
       result.error = describeError(error);
     }
 
     results.push(result);
   }
+
+  await refreshDisplayedFolder(new Set(entries.map(({ folder }) => folder.id)));
 
   if (results.length > 0) {
     lastRun = { finishedAt: Date.now(), results };
