@@ -93,7 +93,10 @@ async function collectMessageIds(folderId) {
  */
 async function deletePermanently(messageIds) {
   try {
-    await messenger.messages.delete(messageIds, { deletePermanently: true });
+    await messenger.messages.delete(messageIds, {
+      deletePermanently: true,
+      isUserAction: true,
+    });
   } catch (error) {
     await messenger.messages.delete(messageIds, true);
   }
@@ -114,16 +117,28 @@ async function emptyFolder(folderId) {
  * emptied ones. The folder notifications alone do not always repaint the
  * message list.
  */
-async function refreshDisplayedFolder(emptiedIds) {
+async function refreshDisplayedFolder(entries, emptiedIds) {
   try {
-    const [tab] = await messenger.mailTabs.query({
-      active: true,
-      currentWindow: true,
-    });
+    const tab = await messenger.mailTabs.getCurrent();
     const displayed = tab?.displayedFolder?.id;
-    if (displayed && emptiedIds.has(displayed)) {
-      await messenger.mailTabs.update(tab.id, { displayedFolder: displayed });
+    if (!displayed || !emptiedIds.has(displayed)) {
+      return;
     }
+
+    // Re-selecting the very same folder does not reload it. Switching to the
+    // inbox and back forces the message list to repaint.
+    const entry = entries.find(({ folder }) => folder.id === displayed);
+    if (entry) {
+      const inboxes = await messenger.folders.query({ specialUse: ["inbox"] });
+      const inbox = inboxes.find(
+        (folder) => folder.accountId === entry.folder.accountId
+      );
+      if (inbox && inbox.id !== displayed) {
+        await messenger.mailTabs.update(tab.id, { displayedFolder: inbox.id });
+      }
+    }
+
+    await messenger.mailTabs.update(tab.id, { displayedFolder: displayed });
   } catch {
     // A failed refresh must not turn a successful cleanup into an error.
   }
@@ -171,7 +186,10 @@ async function emptyAll() {
     results.push(result);
   }
 
-  await refreshDisplayedFolder(new Set(entries.map(({ folder }) => folder.id)));
+  await refreshDisplayedFolder(
+    entries,
+    new Set(entries.map(({ folder }) => folder.id))
+  );
 
   if (results.length > 0) {
     lastRun = { finishedAt: Date.now(), results };
