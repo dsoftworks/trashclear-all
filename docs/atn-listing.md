@@ -1,6 +1,6 @@
 # ATN listing (addons.thunderbird.net)
 
-Copy-paste material for the submission form. Version 1.0.0.
+Copy-paste material for the submission form. Version 1.0.5.
 
 ## Fields
 
