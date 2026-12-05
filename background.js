@@ -119,7 +119,8 @@ async function emptyFolder(folderId) {
  */
 async function refreshDisplayedFolder(entries, emptiedIds) {
   try {
-    const tab = await messenger.mailTabs.getCurrent();
+    // getCurrent() is undefined in a background page, so ask for the active tab.
+    const [tab] = await messenger.mailTabs.query({ active: true });
     const displayed = tab?.displayedFolder?.id;
     if (!displayed || !emptiedIds.has(displayed)) {
       return;
@@ -139,8 +140,9 @@ async function refreshDisplayedFolder(entries, emptiedIds) {
     }
 
     await messenger.mailTabs.update(tab.id, { displayedFolder: displayed });
-  } catch {
+  } catch (error) {
     // A failed refresh must not turn a successful cleanup into an error.
+    console.error("trashclear folder refresh failed", error);
   }
 }
 
