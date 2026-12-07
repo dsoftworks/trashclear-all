@@ -50,6 +50,12 @@ Good to know:
   on its own schedule, or use *Right click → Compact*.
 - Subfolders of a trash folder are not touched.
 
+IMAP note: Thunderbird's extension API can mark messages as deleted, but it
+cannot force the mail server to expunge them immediately. Thunderbird sends the
+final EXPUNGE when it exits or when the folder is compacted. Until then the
+messages can reappear when the folder is reopened. Local folders are emptied
+immediately.
+
 ### Notes to reviewer
 
 What it does:
@@ -66,7 +72,9 @@ What it does:
   notifications alone do not always update the view.
 - On IMAP the messages are flagged as deleted; Thunderbird sends the final
   EXPUNGE when it exits or compacts the folder. The MailExtensions API has no
-  function to force that, and this add-on does not use experiment APIs.
+  function to force that, and this add-on does not use experiment APIs. The
+  public description states this limitation explicitly, as requested by the
+  review team.
 - Shows the result per account and stores the last run in `storage.local`, so
   it survives reopening the popup and restarting Thunderbird.
 
@@ -131,6 +139,12 @@ Gut zu wissen:
   Komprimieren*.
 - Unterordner eines Papierkorbs bleiben unangetastet.
 
+Hinweis zu IMAP: Die Erweiterungs-API von Thunderbird kann Nachrichten als
+gelöscht markieren, aber das endgültige EXPUNGE auf dem Server nicht erzwingen.
+Das erledigt Thunderbird beim Beenden oder beim Komprimieren des Ordners. Bis
+dahin können die Nachrichten beim erneuten Öffnen des Ordners wieder erscheinen.
+Lokale Ordner werden sofort geleert.
+
 ### Hinweise für die Prüfung
 
 Was das Add-on tut:
@@ -148,7 +162,8 @@ Was das Add-on tut:
 - Bei IMAP werden die Nachrichten als gelöscht markiert; das abschließende
   EXPUNGE schickt Thunderbird beim Beenden oder beim Komprimieren. Die
   MailExtensions-API bietet dafür keine Funktion, und dieses Add-on verwendet
-  keine Experiment-APIs.
+  keine Experiment-APIs. Die öffentliche Beschreibung nennt diese
+  Einschränkung ausdrücklich, wie vom Review-Team gefordert.
 - Zeigt das Ergebnis pro Konto und speichert den letzten Lauf in
   `storage.local`, damit er Popup-Schließen und Neustarts übersteht.
 
