@@ -49,7 +49,8 @@ mail servers through Thunderbird. Nothing is stored or sent anywhere else.
 - **IMAP servers expunge the messages on their own schedule.** `messages.delete()`
   marks them as deleted; Thunderbird sends the final EXPUNGE when it exits or
   when the folder is compacted. The MailExtensions API has no function to force
-  this immediately.
+  this immediately. Tracked as
+  [bug 2102475](https://bugzilla.mozilla.org/show_bug.cgi?id=2102475).
 - **Subfolders of a trash folder are not touched**, only the messages directly
   inside it.
 - Local mbox files are not compacted; Thunderbird does that on its own schedule
